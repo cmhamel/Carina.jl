@@ -3744,6 +3744,35 @@ iteration at $t = 0.04$ to $0.14$, and three solver settings are being
 tried. The definition of the problem, the drivers, the meshes and the
 extraction are in \code{benchmark/tet15-p1/punch}.
 
+\paragraph{Modes at converged states.} Whether the element-scale dilatational
+modes of TET15-P1 found in the linearized analysis of \cref{sec:plastic}
+appear in converged nonlinear solutions was measured in Carina in
+December 2026, in case~B at $\kappa/\mu = 10^4$. With $\tilde J$ the volume
+ratio given by the projected volumetric strain, $\lvert J - \tilde J\rvert$
+at a quadrature point is the volume change that the projection does not
+control. In the uniaxial compression of the unit cube to $20\%$, on the
+Freudenthal meshes with $N = 6, 8$, the perturbed meshes with
+$\delta = 0.25$ at $N = 5, 7, 8$ and the Cubit meshes with $n = 8, 10$, the
+converged displacements differ from the best homogeneous field by at most
+$1.6\times10^{-4}$ of the prescribed displacement and
+$\lvert J - \tilde J\rvert \le 8.7\times10^{-4}$ at every output time; a
+random perturbation of the converged state of up to $3\times10^{-4}h$ is
+gone by $t = 0.5$, and one of $10^{-3}h$ makes the residual undefined.
+Since the homogeneous solution lies in the discrete space, this shows only
+that the solution does not move into the modes. In the indentation problem
+at $h = a/2$, $a/4$ and $a/8$, the twenty lowest eigenmodes of the tangent
+at the converged states examined have $r_v < 0.1$, but the largest $r_v$
+rises under refinement ($0.067$, $0.081$, $0.095$ at $t = 0.75$). At $t = 1$,
+the largest $\lvert J - \tilde J\rvert$ over the elements whose centroid
+lies within $h$ of the punch edge is $0.30$, $0.86$ and $2.52$, and at $a/8$
+the pointwise $J$ ranges from $0.016$ to $3.5$ in one edge element; elements
+above $10^{-2}$ extend to $4h$ from the edge. Beyond a distance $a$ from the
+edge the mean falls from $9.7\times10^{-4}$ to $3.0\times10^{-4}$ and
+$1.0\times10^{-4}$, and the force converges. Whether the edge volume change
+is a property of TET15-P1 or of the singular problem is open: it was not
+measured for the other elements. Scripts, outputs and tables are in
+\code{research/tet15-p1/modes}.
+
 \paragraph{Domain decomposition in Sierra/SM.} At $16$ ranks and more the
 default partition of the mesh, recursive inertial bisection, leaves single
 elements or small groups joined to the rest of their subdomain along an edge
