@@ -59,7 +59,7 @@ if len(args) > 8:
 ELEMENTS = {"2": 944, "4": 6187, "8": 38818, "16": 277530}
 NODES = {"tetra10": {"2": 1566, "4": 9146, "8": 54582, "16": 380564},
          "tetra15": {"2": 4537, "4": 28129, "8": 172391, "16": 1218149}}
-mesh_of = lambda key: "tetra10" if "-ct-" in key else "tetra15"
+mesh_of = lambda key: "tetra10" if ("-ct-" in key or "tet10" in key) else "tetra15"
 thin = lambda n: f"{n:,}".replace(",", " ") if n >= 10000 else str(n)
 LABEL = {"p": "p = −tr σ / 3 (MPa)", "eqps": "equivalent plastic strain",
          "p-nodal": "p = −tr σ / 3 (MPa), nodal projection",

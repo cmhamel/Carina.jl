@@ -20,6 +20,8 @@
 #   punch-force.png     tab:punchforce punch force against elements, cases A and B
 #   punch-jump.png      tab:punchjump  normalized jump statistics (mean, p99)
 #   punch-jump-mpa.png  tab:punchjump  p99 of the jump and largest |p| in MPa
+#   punch-jump-eqps.png tab:punchjumpeqps  normalized jump statistics of the
+#                                      equivalent plastic strain (mean, p99)
 # Style: matplotlib, font 11, two panels 11.0 x 4.2 in, three panels 11.0 x 3.6 in,
 # one panel 6.0 x 4.2 in, dpi 200; one color and marker per element (Okabe-Ito
 # palette, colorblind-safe); pending entries are left out.
@@ -483,6 +485,30 @@ def fig_punch_jump(mpa):
     fig.savefig(os.path.join(OUT, name), dpi=200)
 
 
+def fig_punch_jump_eqps():
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(11.0, 4.2), sharey=True)
+    rows, key = {}, None
+    for r in T["tab:punchjumpeqps"]:
+        if r[0]:
+            key = r[0]
+        if "mean / p99" in r[1]:
+            rows.setdefault(key, []).append([[num(v) for v in c.split("/")] if "/" in c else [None, None] for c in r[2:5]])
+    for key, e, label, ls, mfc in PUNCH_ROWS:
+        for axis, case in ((ax, 0), (bx, 1)):
+            vals = rows[key][case]
+            punch_series(axis, [v[0] for v in vals], e, ls, mfc, label if axis is ax else None)
+            punch_series(axis, [v[1] for v in vals], e, ":", "white", linewidth=1, markersize=4)
+    for axis, title in ((ax, "case A, $H = 10^7$ Pa"), (bx, "case B, $H = 0$")):
+        axis.set_xscale("log"); axis.set_yscale("log")
+        axis.set_xlabel("number of elements")
+        axis.set_title(title, fontsize=11)
+        slope_guide(axis, 6187, 38818, 0.004, -1 / 3, "1")
+    ax.set_ylabel("normalized jump of the equivalent plastic strain")
+    fig.legend(frameon=False, fontsize=9, loc="upper center", ncol=6, bbox_to_anchor=(0.5, 1.0))
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    fig.savefig(os.path.join(OUT, "punch-jump-eqps.png"), dpi=200)
+
+
 fig_kappa()
 fig_beta()
 fig_plastic()
@@ -492,3 +518,4 @@ fig_taylor_cost()
 fig_punch_force()
 fig_punch_jump(False)
 fig_punch_jump(True)
+fig_punch_jump_eqps()
