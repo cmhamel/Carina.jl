@@ -14,7 +14,7 @@ Because the paths are relative, all four repositories must be cloned as
 git clone git@github.com:Cthonios/ConstitutiveModels.jl.git
 git clone git@github.com:Cthonios/FiniteElementContainers.jl.git
 git clone git@github.com:Cthonios/ReferenceFiniteElements.jl.git
-git clone git@github.com:Cthonios/Carina.jl.git
+git clone git@github.com:sandialabs/Carina.jl.git
 cd Carina.jl
 julia --project=. -e 'using Pkg; Pkg.instantiate()'
 ```

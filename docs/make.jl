@@ -32,7 +32,7 @@ makedocs(;
 )
 
 deploydocs(;
-    repo="github.com/Cthonios/Carina.jl.git",
+    repo="github.com/sandialabs/Carina.jl.git",
     devbranch="main",
     push_preview=true,
 )
