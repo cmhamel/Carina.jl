@@ -105,3 +105,39 @@ this snapping behavior.
 Which fields are written — and how element quantities are projected to nodes —
 is controlled by the separate `output` section, documented in [Output
 fields](output.md).
+
+## TETRA15 node order
+
+Two node orders of the fifteen-node tetrahedron are in use. They agree on the
+four vertices (nodes 1–4) and the six edge nodes (nodes 5–10) and differ in
+the place of the four face nodes and the centroid node. Node numbers are
+1-based, as in the Exodus connectivity; the faces are named by their vertices.
+
+| Order | Used by | Centroid | Face nodes on faces (1,2,3), (2,3,4), (1,3,4), (1,2,4) |
+|---|---|---|---|
+| IOSS | Carina, Sierra/SM TET15-P1, IOSS and the Exodus library, ReferenceFiniteElements.jl | 15 | 11, 12, 13, 14 |
+| Cubit | Cubit 17.10.5 `tetra15` export; the VTK readers of ParaView | 11 | 12, 13, 14, 15 |
+
+Carina reads and writes the IOSS order. ParaView reads an Exodus file in the
+Cubit order, so it draws a Carina result as if a face node were the centroid
+and the centroid a face node, which shows as edges that are not in the mesh.
+
+`bin/tetra15-reorder` converts the connectivity of the TETRA15 blocks of an
+Exodus file between the two orders:
+
+```bash
+bin/tetra15-reorder --to paraview result.e result-paraview.e   # Carina or Sierra/SM output -> ParaView
+bin/tetra15-reorder --to ioss     cubit-mesh.g mesh.g          # Cubit tetra15 export -> Carina input
+```
+
+`--to paraview` and `--to cubit` are the same. Only the connectivity of the
+TETRA15 blocks changes; coordinates, variables, side sets and node sets are
+copied unchanged. The present order of each block is determined from the
+coordinates: of nodes 11 and 15, the one nearer the mean of the four vertices
+is the centroid, and it must be the same node in every element, or the
+script stops without writing. A block already in the requested order is left
+as it is. A decomposed file (`result.e.N.n`) is converted one piece at a
+time. The script needs Python 3 with `numpy` and `netCDF4`.
+
+A TETRA4 or TETRA10 mesh is converted to TETRA15 in the IOSS order by
+`bin/tetra15 in.g out.g`; that mesh needs no reordering for Carina.
