@@ -1,0 +1,50 @@
+name: Next Julia release
+
+# CI tests Julia 1.13 only. This workflow runs the test suite weekly on the
+# newest prerelease of Julia ('pre', or the newest release when no prerelease
+# is newer), so that a change in the next release is seen before the machines
+# move to it. A failure here does not block anything and is not rerun.
+on:
+  schedule:
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Julia pre - ubuntu-latest - 1t
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # Project.toml names the sibling packages by relative path, as in ci.yml.
+      - name: Clone dependencies
+        run: |
+          cd ..
+          git clone --depth 1 https://github.com/Cthonios/ConstitutiveModels.jl.git
+          git clone --depth 1 https://github.com/Cthonios/FiniteElementContainers.jl.git
+          git clone --depth 1 https://github.com/Cthonios/ReferenceFiniteElements.jl.git
+
+      - name: Set up Julia
+        uses: julia-actions/setup-julia@v2
+        with:
+          version: 'pre'
+
+      - name: Cache Julia artifacts
+        uses: julia-actions/cache@v2
+
+      # The Manifest is written by Julia 1.13; Pkg.update resolves it again for
+      # the newer release. The compat bound julia = "1.13" admits every later
+      # 1.x release.
+      - name: Install dependencies
+        run: |
+          julia --project=. -e '
+            using Pkg
+            Pkg.update()
+            Pkg.instantiate()
+            Pkg.precompile()
+          '
+
+      - name: Run tests
+        run: julia --color=no --project=. test/runtests.jl

@@ -32,11 +32,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Both currently supported releases. 1.13 is what every development
-        # and benchmark machine runs; 1.12 is kept so a regression that only
-        # shows on the older release is still caught here rather than by a
-        # user. `COVERAGE_JULIA` below must name one of these.
-        julia-version: ['1.12', '1.13']
+        # Julia 1.13 only. Every development and benchmark machine runs 1.13,
+        # the Manifest is written by 1.13, and Project.toml requires 1.13.
+        # Julia 1.12 was dropped on December 16, 2026, as in Norma.jl. The
+        # next release is tried weekly by next-julia.yml. `COVERAGE_JULIA`
+        # above must name one of these versions.
+        julia-version: ['1.13']
         os: [ubuntu-latest]
         # A second, multithreaded leg. FEC's element loop accumulates into
         # shared nodes through atomics, so anything that assumes a fixed
