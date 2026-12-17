@@ -2,6 +2,7 @@
 [![docs](https://img.shields.io/badge/docs-dev-blue.svg)](https://sandialabs.github.io/Carina.jl/dev/)
 [![codecov](https://codecov.io/gh/sandialabs/Carina.jl/branch/main/graph/badge.svg)](https://codecov.io/gh/sandialabs/Carina.jl)
 [![License: BSD 3-Clause](https://img.shields.io/badge/license-BSD%203--Clause-blue.svg)](LICENSE.md)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25310453.svg)](https://doi.org/10.5281/zenodo.25310453)
 
 # Carina.jl
 
