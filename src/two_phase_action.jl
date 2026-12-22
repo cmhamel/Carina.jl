@@ -136,21 +136,23 @@ end
 # ---------------------------------------------------------------------------
 
 @kernel function _two_phase_qp_kernel!(
-    staging, conns, coffset::Int, func_action::F, physics, ref_fe,
+    staging, dofs, nodes, signs, func_action::F, physics, ref_fe,
     X, t, Δt, U, U_old, V, state_old, state_new, props, b::Int, ::Val{NQ},
 ) where {F, NQ}
     i = @index(Global, Linear)
     e = (i - 1) ÷ NQ + 1
     q = (i - 1) % NQ + 1
-    conn = FEC.connectivity(ref_fe, conns, e, coffset)
-    x_el, u_el, u_el_old, v_el =
-        FEC.element_level_fields(ref_fe, conn, X, U, U_old, V)
+    dofs_e, nodes_e, signs_e =
+        FEC._element_connectivity(ref_fe, dofs, nodes, signs, e)
+    x_el, u_el, u_el_old, v_el = FEC.element_level_fields(
+        ref_fe, dofs_e, nodes_e, signs_e, X, U, U_old, V)
     props_el = FEC.properties(props, e, b)
     interps = FEC._cell_interpolants(ref_fe, q)
     state_old_q = FEC.state_variables(state_old, q, e, b)
     state_new_q = FEC.state_variables(state_new, q, e, b)
     Kv_q = func_action(physics, interps, x_el, t, Δt, u_el, u_el_old, v_el,
                        state_old_q, state_new_q, props_el)
+    Kv_q = FEC._signed(Kv_q, signs_e)
     @inbounds for j in 1:length(Kv_q)
         staging[j, q, e] = Kv_q[j]
     end
@@ -211,11 +213,11 @@ function _assemble_action_two_phase!(asm, func_action::F, Uu, Vu, p) where {F <:
     n_nodes = size(storage, 2)
     FEC.foreach_block(fspace, p) do physics, ref_fe, b
         nelems  = FEC.num_elements(conns_all, b)
-        coffset = FEC.block_offset(conns_all, b)
+        dofs, nodes, signs = FEC._element_connectivities(fspace, b)
         nq      = RFE.num_cell_quadrature_points(ref_fe)
         nnpe    = RFE.num_cell_dofs(ref_fe)
         _two_phase_qp_kernel!(backend)(
-            ws[b].staging, conns_all.data, coffset, func_action, physics,
+            ws[b].staging, dofs, nodes, signs, func_action, physics,
             ref_fe, X, t, Δt, U, U_old, V,
             p.state_old, p.state_new, p.properties, b, Val(nq);
             ndrange = nelems * nq,
