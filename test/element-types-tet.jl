@@ -107,7 +107,7 @@
                 sn = reshape(m.sideset_side_nodes[s], 7, 8)
                 @test all(1 .<= sn .<= 297)
                 @test all(sn[7, :] .> 126)
-                @test length(m.sideset_nodes[s]) == 56
+                @test length(unique(m.sideset_nodes[s])) == 33
             end
             # a face node in a node set is on that face of the cube
             lo = minimum(X)
